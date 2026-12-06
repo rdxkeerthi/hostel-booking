@@ -14,6 +14,7 @@ declare module 'lucide-react' {
   export const Edit3: LucideIcon;
   export const KeyRound: LucideIcon;
   export const Layers: LucideIcon;
+  export const LayoutDashboard: LucideIcon;
   export const Lock: LucideIcon;
   export const LogOut: LucideIcon;
   export const Plus: LucideIcon;

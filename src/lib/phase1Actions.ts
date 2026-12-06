@@ -25,7 +25,7 @@ export async function createGroupAction(
   const groupPayload = {
     groupName: groupName.trim(),
     leaderUid: user.uid,
-    gender: user.gender,
+    gender: user.gender || 'MALE',
     capacity,
     inviteCode,
     status: 'FORMING',
@@ -34,8 +34,8 @@ export async function createGroupAction(
     createdAt: Date.now(),
     members: {
       [user.uid]: {
-        name: user.name,
-        rollNumber: user.rollNumber,
+        name: user.name || 'Student',
+        rollNumber: user.rollNumber || 'N/A',
         isLeader: true,
       },
     },
