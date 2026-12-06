@@ -115,14 +115,18 @@ export async function leaveOrDeleteGroupAction(user: HostelUser, group: HostelGr
     return;
   }
 
-  await runTransaction(ref(db, `groups/${group.id}`), (current) => {
-    if (!current || current.status === 'BOOKED') return;
-    if (current.members && current.members[user.uid]) {
-      delete current.members[user.uid];
-      current.status = 'FORMING';
-    }
-    return current;
-  });
+  await runTransaction(
+    ref(db, `groups/${group.id}`),
+    (current) => {
+      if (!current || current.status === 'BOOKED') return;
+      if (current.members && current.members[user.uid]) {
+        delete current.members[user.uid];
+        current.status = 'FORMING';
+      }
+      return current;
+    },
+    false
+  );
 
   await update(ref(db), { [`users/${user.uid}/groupId`]: null });
 }
