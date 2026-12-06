@@ -61,26 +61,30 @@ export async function joinGroupAction(user: HostelUser, rawCode: string): Promis
 
   const groupId = codeSnap.val() as string;
 
-  const txResult = await runTransaction(ref(db, `groups/${groupId}`), (current) => {
-    if (!current) return current;
-    if (current.gender && current.gender !== user.gender) return; // Same gender only
-    if (current.status !== 'FORMING') return; // Abort
-    const members = current.members || {};
-    if (members[user.uid]) return current;
-    if (Object.keys(members).length >= current.capacity) return; // Abort
+  const txResult = await runTransaction(
+    ref(db, `groups/${groupId}`),
+    (current) => {
+      if (!current) return current;
+      if (current.gender && current.gender !== user.gender) return; // Same gender only
+      if (current.status !== 'FORMING') return; // Abort
+      const members = current.members || {};
+      if (members[user.uid]) return current;
+      if (Object.keys(members).length >= current.capacity) return; // Abort
 
-    members[user.uid] = {
-      name: user.name,
-      rollNumber: user.rollNumber,
-      isLeader: false,
-    };
-    current.members = members;
+      members[user.uid] = {
+        name: user.name || 'Student',
+        rollNumber: user.rollNumber || 'N/A',
+        isLeader: false,
+      };
+      current.members = members;
 
-    if (Object.keys(members).length === current.capacity) {
-      current.status = 'READY';
-    }
-    return current;
-  });
+      if (Object.keys(members).length === current.capacity) {
+        current.status = 'READY';
+      }
+      return current;
+    },
+    false
+  );
 
   if (!txResult.committed) {
     throw new Error('Cannot join: group is full, locked, or belongs to a different gender hostel.');
