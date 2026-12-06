@@ -1,0 +1,61 @@
+{
+  "rules": {
+    "systemConfig": {
+      ".read": "auth != null",
+      ".write": "auth != null && (auth.token.firebase.sign_in_provider === 'password' || root.child('users').child(auth.uid).child('role').val() === 'ADMIN')"
+    },
+    "users": {
+      ".read": "auth != null && (auth.token.firebase.sign_in_provider === 'password' || root.child('users').child(auth.uid).child('role').val() === 'ADMIN')",
+      "$uid": {
+        ".read": "auth != null && (auth.uid === $uid || auth.token.firebase.sign_in_provider === 'password' || root.child('users').child(auth.uid).child('role').val() === 'ADMIN')",
+        ".write": "auth != null && (auth.token.firebase.sign_in_provider === 'password' || root.child('users').child(auth.uid).child('role').val() === 'ADMIN' || auth.uid === $uid || ((root.child('systemConfig/currentPhase').val() === 'PHASE_2' || root.child('systemConfig/phase2Open').val() === true) && data.child('groupId').exists() && root.child('groups').child(data.child('groupId').val()).child('leaderUid').val() === auth.uid))",
+        "role": {
+          ".validate": "auth.token.firebase.sign_in_provider === 'password' || root.child('users').child(auth.uid).child('role').val() === 'ADMIN' || newData.val() === 'STUDENT'"
+        },
+        "allocatedRoomId": {
+          ".validate": "auth.token.firebase.sign_in_provider === 'password' || root.child('users').child(auth.uid).child('role').val() === 'ADMIN' || !newData.exists() || ((root.child('systemConfig/currentPhase').val() === 'PHASE_2' || root.child('systemConfig/phase2Open').val() === true) && data.parent().child('groupId').exists() && root.child('groups').child(data.parent().child('groupId').val()).child('leaderUid').val() === auth.uid)"
+        }
+      }
+    },
+    "inviteCodes": {
+      ".read": "auth != null",
+      "$code": {
+        ".write": "auth != null && (auth.token.firebase.sign_in_provider === 'password' || root.child('users').child(auth.uid).child('role').val() === 'ADMIN' || (!data.exists() && (!root.child('systemConfig/currentPhase').exists() || root.child('systemConfig/currentPhase').val() === 'PHASE_1' || root.child('systemConfig/phase1Open').val() === true)) || (!newData.exists() && root.child('groups').child(data.val()).child('leaderUid').val() === auth.uid))"
+      }
+    },
+    "groups": {
+      ".read": "auth != null",
+      ".indexOn": ["inviteCode", "status", "leaderUid", "gender"],
+      "$groupId": {
+        ".write": "auth != null && (auth.token.firebase.sign_in_provider === 'password' || root.child('users').child(auth.uid).child('role').val() === 'ADMIN' || (!data.exists() && (!root.child('systemConfig/currentPhase').exists() || root.child('systemConfig/currentPhase').val() === 'PHASE_1' || root.child('systemConfig/phase1Open').val() === true) && newData.child('leaderUid').val() === auth.uid && !root.child('users').child(auth.uid).child('groupId').exists()) || (!newData.exists() && data.child('leaderUid').val() === auth.uid && data.child('status').val() !== 'BOOKED') || (data.exists() && (root.child('systemConfig/currentPhase').val() === 'PHASE_2' || root.child('systemConfig/phase2Open').val() === true) && data.child('leaderUid').val() === auth.uid && (data.child('status').val() === 'READY' || data.child('status').val() === 'FORMING') && newData.child('status').val() === 'BOOKED'))",
+        "members": {
+          "$memberUid": {
+            ".write": "auth != null && (auth.token.firebase.sign_in_provider === 'password' || root.child('users').child(auth.uid).child('role').val() === 'ADMIN' || ((!root.child('systemConfig/currentPhase').exists() || root.child('systemConfig/currentPhase').val() === 'PHASE_1' || root.child('systemConfig/phase1Open').val() === true) && auth.uid === $memberUid && (data.parent().parent().child('status').val() === 'FORMING' || !newData.exists())))"
+          }
+        },
+        "status": {
+          ".write": "auth != null && (auth.token.firebase.sign_in_provider === 'password' || root.child('users').child(auth.uid).child('role').val() === 'ADMIN' || ((!root.child('systemConfig/currentPhase').exists() || root.child('systemConfig/currentPhase').val() === 'PHASE_1' || root.child('systemConfig/phase1Open').val() === true) && (data.val() === 'FORMING' || data.val() === 'READY')) || ((root.child('systemConfig/currentPhase').val() === 'PHASE_2' || root.child('systemConfig/phase2Open').val() === true) && data.parent().child('leaderUid').val() === auth.uid && (data.val() === 'READY' || data.val() === 'FORMING') && newData.val() === 'BOOKED'))"
+        }
+      }
+    },
+    "soloPool": {
+      ".read": "auth != null && (auth.token.firebase.sign_in_provider === 'password' || root.child('users').child(auth.uid).child('role').val() === 'ADMIN')",
+      "$uid": {
+        ".read": "auth != null && (auth.uid === $uid || auth.token.firebase.sign_in_provider === 'password' || root.child('users').child(auth.uid).child('role').val() === 'ADMIN')",
+        ".write": "auth != null && (auth.uid === $uid || auth.token.firebase.sign_in_provider === 'password' || root.child('users').child(auth.uid).child('role').val() === 'ADMIN')"
+      }
+    },
+    "floors": {
+      ".read": "auth != null",
+      ".indexOn": ["floorNumber", "hostelGender"],
+      ".write": "auth != null && (auth.token.firebase.sign_in_provider === 'password' || root.child('users').child(auth.uid).child('role').val() === 'ADMIN')"
+    },
+    "rooms": {
+      ".read": "auth != null",
+      ".indexOn": ["floorId", "status", "capacity", "hostelGender"],
+      "$roomId": {
+        ".write": "auth != null && (auth.token.firebase.sign_in_provider === 'password' || root.child('users').child(auth.uid).child('role').val() === 'ADMIN' || ((root.child('systemConfig/currentPhase').val() === 'PHASE_2' || root.child('systemConfig/phase2Open').val() === true) && data.exists() && data.child('status').val() !== 'BOOKED' && data.child('status').val() !== 'MAINTENANCE' && (data.child('status').val() === 'AVAILABLE' || data.child('heldByLeaderUid').val() === auth.uid || data.child('holdExpiresAt').val() < now) && ((newData.child('status').val() === 'HELD' && newData.child('heldByLeaderUid').val() === auth.uid && root.child('groups').child(newData.child('heldByGroupId').val()).child('leaderUid').val() === auth.uid && (root.child('groups').child(newData.child('heldByGroupId').val()).child('status').val() === 'READY' || root.child('groups').child(newData.child('heldByGroupId').val()).child('status').val() === 'FORMING') && root.child('groups').child(newData.child('heldByGroupId').val()).child('capacity').val() === data.child('capacity').val() && (!data.child('hostelGender').exists() || !root.child('groups').child(newData.child('heldByGroupId').val()).child('gender').exists() || root.child('groups').child(newData.child('heldByGroupId').val()).child('gender').val() === data.child('hostelGender').val())) || (newData.child('status').val() === 'AVAILABLE' && data.child('heldByLeaderUid').val() === auth.uid) || (newData.child('status').val() === 'BOOKED' && newData.child('bookedByLeaderUid').val() === auth.uid && root.child('groups').child(newData.child('bookedByGroupId').val()).child('leaderUid').val() === auth.uid && (root.child('groups').child(newData.child('bookedByGroupId').val()).child('status').val() === 'READY' || root.child('groups').child(newData.child('bookedByGroupId').val()).child('status').val() === 'FORMING') && root.child('groups').child(newData.child('bookedByGroupId').val()).child('capacity').val() === data.child('capacity').val() && (!data.child('hostelGender').exists() || !root.child('groups').child(newData.child('bookedByGroupId').val()).child('gender').exists() || root.child('groups').child(newData.child('bookedByGroupId').val()).child('gender').val() === data.child('hostelGender').val())))))"
+      }
+    }
+  }
+}

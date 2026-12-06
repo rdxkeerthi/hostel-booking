@@ -1,0 +1,32 @@
+declare module 'lucide-react' {
+  import { FC, SVGProps } from 'react';
+  export type LucideIcon = FC<SVGProps<SVGSVGElement> & { size?: number | string }>;
+  export const AlertCircle: LucideIcon;
+  export const ArrowRight: LucideIcon;
+  export const Building2: LucideIcon;
+  export const CheckCircle2: LucideIcon;
+  export const Clock: LucideIcon;
+  export const Compass: LucideIcon;
+  export const Copy: LucideIcon;
+  export const Crown: LucideIcon;
+  export const DoorOpen: LucideIcon;
+  export const Download: LucideIcon;
+  export const Edit3: LucideIcon;
+  export const KeyRound: LucideIcon;
+  export const Layers: LucideIcon;
+  export const Lock: LucideIcon;
+  export const LogOut: LucideIcon;
+  export const Plus: LucideIcon;
+  export const Power: LucideIcon;
+  export const Radio: LucideIcon;
+  export const Save: LucideIcon;
+  export const Search: LucideIcon;
+  export const ShieldCheck: LucideIcon;
+  export const Sparkles: LucideIcon;
+  export const Trash2: LucideIcon;
+  export const User: LucideIcon;
+  export const UserPlus: LucideIcon;
+  export const Users: LucideIcon;
+  export const Wrench: LucideIcon;
+  export const X: LucideIcon;
+}

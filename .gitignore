@@ -1,40 +1,32 @@
-# Java / Maven
-backend/target/
-*.class
-*.jar
-*.war
-*.ear
-*.log
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
 
-# Maven wrapper
-backend/.mvn/wrapper/maven-wrapper.jar
+# Next.js / Vercel
+.next/
+out/
+.vercel/
+next-env.d.ts
+*.tsbuildinfo
 
-# Node / Frontend
-frontend/node_modules/
-frontend/dist/
-frontend/.env
-frontend/.env.local
-frontend/.env.*.local
+# Firebase
+.firebase/
+firebase-debug.log
+database-debug.log
 
-# IDE
+# Environment Variables (never commit secrets)
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+!.env.local.example
+
+# IDE & OS
 .idea/
-*.iml
-.vscode/settings.json
-.settings/
-.project
-.classpath
-*.swp
-*.swo
-
-# OS
+.vscode/
 .DS_Store
 Thumbs.db
 desktop.ini
-
-# Environment
-.env
-.env.*
-*.env.local
-!.env.example
-!frontend/.env.example
-
+*.log
